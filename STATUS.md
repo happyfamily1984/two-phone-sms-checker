@@ -1,4 +1,4 @@
-# 현재 상태와 할 일 (2026-11-27 기준)
+# 현재 상태와 할 일 (2026-11-29 기준)
 
 ## 버전
 | | Play용 (`play`) | 개인용 (`personal`) |
@@ -9,7 +9,10 @@
 | 빌드 | `./gradlew bundlePlayRelease` | `./gradlew assemblePersonalRelease` |
 | 배포 파일 | `play-store/twophone-sms-checker-1.4.aab` | `apk/twophone-sms-checker-personal.apk` |
 
-- 현재 버전: 1.4 (versionCode 5). 다음 Play 업로드는 versionCode 6 이상.
+- 개인용 최신: 1.5 (versionCode 6). Play에 올린 AAB: 1.4 (versionCode 5) — 다음 Play 업로드 때 새로 빌드.
+- 개인용 1.5: Android 15의 "민감한 알림 콘텐츠 숨김"(인증번호 문자) 대응. 문자 수신(RECEIVE_SMS)으로 원문을 받아
+  가려진 알림과 시간순으로 짝지어 채움 (`SmsBridge`, `SmsReceiver`). 보내는 폰 화면의 "인증번호 문자 전달" 스위치로 켬.
+  Play 버전은 SMS 권한을 쓸 수 없어 가려진 채로 전달됨.
 - 대상 SDK 36 (Android 16), 최소 SDK 26.
 - 두 버전은 같은 연결 코드로 서로 연결됨 (문자 발신은 양쪽 모두 개인용일 때만).
 - `apk/twophone-sms-checker-play-test.apk`: 시연 영상 촬영용 Play 버전 (공용 키 서명). 정식 출시 후엔 필요 없음.

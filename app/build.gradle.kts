@@ -20,8 +20,8 @@ android {
         applicationId = "com.happyfamily.twophone"
         minSdk = 26
         targetSdk = 36
-        versionCode = 5
-        versionName = "1.4"
+        versionCode = 6
+        versionName = "1.5"
     }
 
     buildFeatures { buildConfig = true }
@@ -52,6 +52,7 @@ android {
         create("play") {
             dimension = "dist"
             buildConfigField("boolean", "SMS_SEND", "false")
+            buildConfigField("boolean", "SMS_READ", "false")
             signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("shared")
         }
         create("personal") {
@@ -59,6 +60,7 @@ android {
             applicationIdSuffix = ".personal"
             versionNameSuffix = "-personal"
             buildConfigField("boolean", "SMS_SEND", "true")
+            buildConfigField("boolean", "SMS_READ", "true")
             signingConfig = signingConfigs.getByName("shared")
         }
     }

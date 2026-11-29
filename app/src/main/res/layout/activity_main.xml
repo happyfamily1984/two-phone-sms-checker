@@ -302,6 +302,22 @@
                     <TextView android:id="@+id/tvSmsState" style="@style/Body" android:textSize="14sp" />
                 </LinearLayout>
 
+                <!-- 인증번호 문자 원문 전달 (개인용만) -->
+                <LinearLayout android:id="@+id/cardSmsRead" style="@style/Card">
+                    <LinearLayout style="@style/CardHead">
+                        <ImageView style="@style/IconCircle" android:src="@drawable/ic_key" />
+                        <TextView style="@style/CardTitle" android:text="인증번호 문자 전달" />
+                    </LinearLayout>
+                    <TextView
+                        style="@style/Body"
+                        android:text="Android 15부터 인증번호 같은 문자는 알림 내용이 ‘민감한 알림 콘텐츠 숨김’으로 가려집니다. 켜면 문자를 직접 받아 원래 내용으로 전달합니다." />
+                    <Switch
+                        android:id="@+id/swSmsRead"
+                        style="@style/SwitchRow"
+                        android:text="가려진 문자 원문으로 전달" />
+                    <TextView android:id="@+id/tvSmsReadState" style="@style/Body" android:textSize="14sp" />
+                </LinearLayout>
+
                 <!-- 설정 -->
                 <LinearLayout style="@style/Card" android:paddingVertical="10dp">
                     <LinearLayout android:id="@+id/rowApps" style="@style/Row">

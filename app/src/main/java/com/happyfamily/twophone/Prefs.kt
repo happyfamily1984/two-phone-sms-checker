@@ -45,6 +45,11 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("smsSend", false)
         set(v) = sp.edit().putBoolean("smsSend", v).apply()
 
+    /** 보내는 폰(개인용): 가려진 인증번호 알림을 문자 원문으로 채워 보내기 */
+    var smsReadEnabled: Boolean
+        get() = sp.getBoolean("smsRead", false)
+        set(v) = sp.edit().putBoolean("smsRead", v).apply()
+
     /** 받는 폰: 지금까지 알림을 보내 온 폰들 (고유 번호 → 이름) */
     var devices: Map<String, String>
         get() = try {

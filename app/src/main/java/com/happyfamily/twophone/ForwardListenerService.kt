@@ -3,6 +3,8 @@ package com.happyfamily.twophone
 import android.app.Notification
 import android.content.ComponentName
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings
 import android.provider.Telephony
 import android.service.notification.NotificationListenerService
@@ -54,7 +56,25 @@ class ForwardListenerService : NotificationListenerService() {
         } catch (e: Exception) {
             pkg
         }
-        send(this, Msg(UUID.randomUUID().toString(), label, pkg, title.take(100), text.take(700), sbn.postTime, prefs.deviceName.take(30), prefs.deviceId))
+        val msg = Msg(UUID.randomUUID().toString(), label, pkg, title.take(100), text.take(700), sbn.postTime, prefs.deviceName.take(30), prefs.deviceId)
+
+        // 개인용: Android 15의 "민감한 알림 콘텐츠 숨김"을 문자 원문으로 채운다
+        if (smsReadActive(this) && isSmsApp(this, pkg)) {
+            val now = System.currentTimeMillis()
+            if (SmsBridge.isRedacted(text)) {
+                val filled = bridge.onRedacted(msg, now, now)
+                if (filled != null) {
+                    send(this, filled)
+                } else {
+                    // 문자가 끝내 안 오면(예: 채팅·MMS) 가려진 그대로라도 보낸다
+                    val app = applicationContext
+                    handler.postDelayed({ if (bridge.takeUnmatched(msg.id)) send(app, msg) }, 20_000L)
+                }
+                return
+            }
+            bridge.onVisible(text)
+        }
+        send(this, msg)
     }
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
@@ -63,6 +83,19 @@ class ForwardListenerService : NotificationListenerService() {
 
     companion object {
         private val executor = Executors.newSingleThreadExecutor()
+        private val handler = Handler(Looper.getMainLooper())
+
+        /** 문자 원문과 가려진 알림을 짝짓는 곳 (SmsReceiver와 함께 쓴다) */
+        val bridge = SmsBridge()
+
+        fun isSmsApp(ctx: Context, pkg: String): Boolean =
+            pkg == "com.samsung.android.messaging" || pkg == "com.google.android.apps.messaging" ||
+                pkg == Telephony.Sms.getDefaultSmsPackage(ctx)
+
+        /** 개인용 + 사용자가 켬 + 문자 수신 권한 있음 */
+        fun smsReadActive(ctx: Context): Boolean = BuildConfig.SMS_READ && Prefs(ctx).smsReadEnabled &&
+            ctx.checkSelfPermission(android.Manifest.permission.RECEIVE_SMS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
         var onStatusChange: (() -> Unit)? = null
 
         fun isAccessGranted(ctx: Context): Boolean {

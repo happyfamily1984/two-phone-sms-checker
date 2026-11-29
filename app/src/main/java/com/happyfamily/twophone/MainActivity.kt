@@ -151,6 +151,10 @@ class MainActivity : Activity() {
             la.isEnabled = !on
         }
 
+        if (!BuildConfig.SMS_READ) v<View>(R.id.cardSmsRead).visibility = View.GONE
+        v<Switch>(R.id.swSmsRead).setOnCheckedChangeListener { _, on ->
+            if (prefs.smsReadEnabled != on) setSmsRead(on)
+        }
         if (!BuildConfig.SMS_SEND) {
             // Play 버전: 문자 발신 기능 없음
             v<View>(R.id.cardSms).visibility = View.GONE
@@ -352,6 +356,16 @@ class MainActivity : Activity() {
             setTextColor(getColor(if (granted && ReceiverService.connected) R.color.ok else R.color.warn))
         }
 
+        val readOn = prefs.smsReadEnabled
+        v<Switch>(R.id.swSmsRead).isChecked = readOn
+        v<TextView>(R.id.tvSmsReadState).apply {
+            val granted = smsReadGranted()
+            visibility = if (readOn) View.VISIBLE else View.GONE
+            text = if (granted) "✓ 가려진 인증번호 문자를 원문으로 보냅니다"
+            else "⚠ 문자 수신 권한이 없습니다. 스위치를 껐다 켜서 권한을 허용해 주세요."
+            setTextColor(getColor(if (granted) R.color.ok else R.color.warn))
+        }
+
         v<TextView>(R.id.tvRowApps).text =
             if (prefs.forwardAll) "전달할 앱 선택 (모든 앱)" else "전달할 앱 선택 (${prefs.apps.size}개)"
         v<TextView>(R.id.tvRowName).text = "이 폰 이름: ${prefs.deviceName}"
@@ -436,6 +450,30 @@ class MainActivity : Activity() {
                 toast(if (error == null) "보냈습니다. 받는 폰을 확인하세요." else "전송 실패: $error")
             }
         }
+    }
+
+    private fun smsReadGranted() =
+        checkSelfPermission(Manifest.permission.RECEIVE_SMS) == PackageManager.PERMISSION_GRANTED
+
+    private fun setSmsRead(on: Boolean) {
+        if (!BuildConfig.SMS_READ) return
+        if (!on || smsReadGranted()) {
+            prefs.smsReadEnabled = on
+            refresh()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle("문자 수신 권한 안내")
+            .setMessage(
+                "인증번호처럼 시스템이 내용을 가린 문자를 원래 내용으로 다른 폰에 전달하기 위해 ‘문자 받기’ 권한을 사용합니다.\n\n" +
+                    "• 내용이 가려진 문자 알림을 채우는 데만 씁니다.\n" +
+                    "• 다른 알림과 똑같이 암호화되어 내 다른 폰으로만 전달됩니다.\n" +
+                    "• 언제든 스위치를 꺼서 중단할 수 있습니다."
+            )
+            .setPositiveButton("동의하고 계속") { _, _ -> requestPermissions(arrayOf(Manifest.permission.RECEIVE_SMS), 3) }
+            .setNegativeButton("동의 안 함") { _, _ -> refresh() }
+            .setOnCancelListener { refresh() }
+            .show()
     }
 
     private fun smsGranted() =
@@ -782,6 +820,13 @@ class MainActivity : Activity() {
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<String>, results: IntArray) {
+        if (code == 3) {
+            if (smsReadGranted()) prefs.smsReadEnabled = true
+            else AlertDialog.Builder(this)
+                .setMessage("문자 수신 권한이 허용되지 않았습니다.\n\n권한 창이 뜨지 않았다면 ‘앱 정보 열기’ → 오른쪽 위 ⋮ → ‘제한된 설정 허용’을 누른 뒤, 권한 → SMS를 허용해 주세요.")
+                .setPositiveButton("앱 정보 열기") { _, _ -> openAppInfo() }
+                .setNegativeButton("닫기", null).show()
+        }
         if (code == 2) {
             if (smsGranted()) {
                 prefs.smsSendEnabled = true
