@@ -58,12 +58,15 @@ class ForwardListenerService : NotificationListenerService() {
         }
         val msg = Msg(UUID.randomUUID().toString(), label, pkg, title.take(100), text.take(700), sbn.postTime, prefs.deviceName.take(30), prefs.deviceId)
 
+        if (BuildConfig.SMS_READ && SmsBridge.isRedacted(text)) prefs.bump("diagRedacted")
+
         // 개인용: Android 15의 "민감한 알림 콘텐츠 숨김"을 문자 원문으로 채운다
         if (smsReadActive(this) && isSmsApp(this, pkg)) {
             val now = System.currentTimeMillis()
             if (SmsBridge.isRedacted(text)) {
                 val filled = bridge.onRedacted(msg, now, now)
                 if (filled != null) {
+                    prefs.bump("diagFilled")
                     send(this, filled)
                 } else {
                     // 문자가 끝내 안 오면(예: 채팅·MMS) 가려진 그대로라도 보낸다

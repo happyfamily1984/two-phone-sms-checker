@@ -50,6 +50,10 @@ class Prefs(ctx: Context) {
         get() = sp.getBoolean("smsRead", false)
         set(v) = sp.edit().putBoolean("smsRead", v).apply()
 
+    /** 진단용 숫자: 받은 문자, 가려진 문자 알림, 원문으로 채운 수 */
+    fun bump(key: String) = sp.edit().putInt(key, sp.getInt(key, 0) + 1).apply()
+    fun count(key: String) = sp.getInt(key, 0)
+
     /** 받는 폰: 지금까지 알림을 보내 온 폰들 (고유 번호 → 이름) */
     var devices: Map<String, String>
         get() = try {

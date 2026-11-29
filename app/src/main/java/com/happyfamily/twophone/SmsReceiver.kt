@@ -15,6 +15,8 @@ class SmsReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Telephony.Sms.Intents.SMS_RECEIVED_ACTION) return
         val prefs = Prefs(context)
+        prefs.bump("diagSms")
+        ForwardListenerService.onStatusChange?.invoke()
         if (!ForwardListenerService.smsReadActive(context)) return
         if (prefs.role != ROLE_SENDER || !prefs.paired || !prefs.forwardEnabled) return
         val parts = try { Telephony.Sms.Intents.getMessagesFromIntent(intent) } catch (e: Exception) { null }
@@ -24,6 +26,7 @@ class SmsReceiver : BroadcastReceiver() {
         val body = parts.joinToString("") { it.displayMessageBody ?: it.messageBody ?: "" }
         val now = System.currentTimeMillis()
         val filled = ForwardListenerService.bridge.onSms(SmsBridge.Sms(from, body, now), now) ?: return
+        prefs.bump("diagFilled")
         ForwardListenerService.send(context, filled)
     }
 }

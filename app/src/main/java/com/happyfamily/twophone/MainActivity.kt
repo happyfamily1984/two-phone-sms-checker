@@ -360,10 +360,13 @@ class MainActivity : Activity() {
         v<Switch>(R.id.swSmsRead).isChecked = readOn
         v<TextView>(R.id.tvSmsReadState).apply {
             val granted = smsReadGranted()
-            visibility = if (readOn) View.VISIBLE else View.GONE
-            text = if (granted) "✓ 가려진 인증번호 문자를 원문으로 보냅니다"
-            else "⚠ 문자 수신 권한이 없습니다. 스위치를 껐다 켜서 권한을 허용해 주세요."
-            setTextColor(getColor(if (granted) R.color.ok else R.color.warn))
+            val head = when {
+                !readOn -> "⚠ 꺼져 있습니다. 위 스위치를 켜야 원문으로 보냅니다."
+                granted -> "✓ 가려진 인증번호 문자를 원문으로 보냅니다"
+                else -> "⚠ 문자 수신 권한이 없습니다. 스위치를 껐다 켜서 권한을 허용해 주세요."
+            }
+            text = head + "\n진단: 받은 문자 ${prefs.count("diagSms")}건 · 가려진 알림 ${prefs.count("diagRedacted")}건 · 원문으로 채움 ${prefs.count("diagFilled")}건"
+            setTextColor(getColor(if (readOn && granted) R.color.ok else R.color.warn))
         }
 
         v<TextView>(R.id.tvRowApps).text =
